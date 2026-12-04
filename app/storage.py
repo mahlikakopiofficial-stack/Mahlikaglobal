@@ -202,3 +202,15 @@ def count_recent_publications(platform='instagram'):
         row = db.execute("SELECT COUNT(*) AS total FROM publications WHERE platform=? AND status='published' AND completed_at>=?",
                          (platform, since)).fetchone()
         return int(row['total'])
+
+def list_publications(limit=50):
+    init_db()
+    safe_limit = max(1, min(int(limit), 100))
+    with db_session() as db:
+        rows = db.execute("""SELECT p.id, p.draft_id, p.platform, p.status,
+            p.remote_id, p.error, p.created_at, p.completed_at,
+            d.kind AS draft_kind, d.caption AS draft_caption
+            FROM publications p
+            LEFT JOIN drafts d ON d.id=p.draft_id
+            ORDER BY p.id DESC LIMIT ?""", (safe_limit,)).fetchall()
+        return [dict(row) for row in rows]
