@@ -6,7 +6,7 @@ import httpx
 from .config import settings
 
 COINS = ['bitcoin', 'ethereum', 'solana', 'ripple', 'binancecoin']
-CURRENCIES = ['USD', 'EUR', 'GBP', 'JPY', 'KWD', 'PHP']
+CURRENCIES = ['USD', 'EUR', 'GBP', 'JPY']
 NEWS_FEEDS = [
     ('Reuters Business', 'https://feeds.reuters.com/reuters/businessNews'),
     ('CoinDesk', 'https://www.coindesk.com/arc/outboundfeeds/rss/'),
