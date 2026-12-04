@@ -1,17 +1,20 @@
+from pathlib import Path
 from .config import settings
 
 def connection_status():
-    return {'facebook_page': bool(settings.meta_page_id and settings.meta_page_access_token),
-            'instagram': bool(settings.instagram_user_id and settings.instagram_access_token),
-            'youtube': bool(settings.youtube_client_id and settings.youtube_client_secret and settings.youtube_refresh_token),
-            'automatic_publishing': bool(settings.auto_publish),
-            'note': 'Publishing stays disabled until official platform credentials and permissions are configured.'}
-
-async def publish_instagram(caption: str, image_url: str):
-    raise RuntimeError('Instagram publishing is not enabled. Configure an eligible professional account, linked Page, and approved Meta Graph API access first.')
-
-async def publish_facebook_page(message: str):
-    raise RuntimeError('Facebook Page publishing is not enabled. Configure Page access and approved Meta Graph API permissions first.')
-
-async def publish_youtube_video(title: str, description: str, video_path: str):
-    raise RuntimeError('YouTube publishing is not enabled. Complete YouTube OAuth and configure channel permissions first.')
+    instagram_token = bool(settings.instagram_access_token)
+    instagram_id = bool(settings.instagram_user_id)
+    public_media = settings.public_media_base_url.startswith("https://")
+    youtube_token = Path(settings.youtube_token_file).exists()
+    youtube_client = Path(settings.youtube_client_secrets_file).exists()
+    return {
+        "instagram_login_token": instagram_token,
+        "instagram_account_id": instagram_id,
+        "instagram_public_media_host": public_media,
+        "instagram_ready_to_publish": instagram_token and instagram_id and public_media,
+        "youtube_oauth_client_file": youtube_client,
+        "youtube_authorized": youtube_token,
+        "youtube_ready_to_upload": youtube_token,
+        "automatic_instagram_publishing": bool(settings.auto_publish),
+        "note": "Instagram uses Instagram Login for a Creator/Business account. Instagram images need a public HTTPS media URL. YouTube uploads use a local OAuth token. Live streaming is a separate setup."
+    }
