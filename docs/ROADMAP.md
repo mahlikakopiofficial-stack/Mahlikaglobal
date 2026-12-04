@@ -1,20 +1,23 @@
 # MAHLIKA Global roadmap
 
-## Foundation
+## Implemented foundation
 - [x] FastAPI local dashboard
 - [x] Public crypto price feed
-- [x] Daily FX reference rates with clear labeling
-- [x] RSS news aggregation and source links
-- [x] Social draft generation
-- [x] Publishing connection status
+- [x] Daily FX reference rates, clearly labeled as non-live
+- [x] RSS news aggregation with source links
+- [x] Market and news caption generation
+- [x] SQLite editorial draft queue
+- [x] Approve/reject review workflow
+- [x] Publishing connection status and fail-closed adapters
 - [x] Windows setup scripts
+- [x] GitHub Actions test workflow
 
-## Next implementation stages
-- [ ] Persistent news deduplication and editorial review queue
-- [ ] Image/chart card generation for posts
+## Remaining stages
+- [ ] News importance scoring and persistent deduplication
+- [ ] Post image/chart card generation
 - [ ] Official Meta OAuth and Page/Instagram publishing adapters
-- [ ] YouTube OAuth, upload queue, and live-broadcast controls
-- [ ] Scheduler with per-platform approval and retry logs
-- [ ] Monitoring, tests, and deployment guide
+- [ ] YouTube OAuth, video upload queue, and live-broadcast controls
+- [ ] Scheduled publishing with explicit per-platform approval
+- [ ] Retry logs, monitoring, and production deployment guide
 
 All publishing remains opt-in and disabled until official access is configured. No trading execution or personalized buy/sell recommendations.
