@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     instagram_graph_version: str = 'v27.0'
     instagram_user_id: str = ''
     instagram_access_token: str = ''
+    instagram_token_file: str = 'data/instagram_token.json'
     public_media_base_url: str = ''
     youtube_client_secrets_file: str = 'data/google_client_secret.json'
     youtube_token_file: str = 'data/youtube_token.json'
