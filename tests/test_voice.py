@@ -1,4 +1,3 @@
-import sys
 import types
 import wave
 from app.voice import create_voiceover
@@ -19,12 +18,11 @@ def test_voiceover_uses_preferred_local_voice(tmp_path, monkeypatch):
             calls["properties"][name] = value
         def save_to_file(self, text, path):
             calls["text"] = text
-            calls["path"] = path
             with wave.open(path, "wb") as wav:
                 wav.setnchannels(1)
                 wav.setsampwidth(2)
                 wav.setframerate(22050)
-                wav.writeframes(b"\\x00\\x00" * 22050)
+                wav.writeframes(bytes(44100))
         def runAndWait(self):
             pass
         def stop(self):
