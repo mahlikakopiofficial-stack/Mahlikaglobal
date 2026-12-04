@@ -22,6 +22,11 @@ class Settings(BaseSettings):
     youtube_token_file: str = 'data/youtube_token.json'
     youtube_live_state_file: str = 'data/youtube_live_state.json'
     youtube_privacy_status: str = 'unlisted'
+    auto_publish_youtube: bool = False
+    youtube_publish_interval_minutes: int = 60
+    youtube_daily_publish_cap: int = 3
+    max_youtube_posts_per_cycle: int = 1
+    youtube_video_duration_seconds: int = 20
     auto_publish: bool = False
     publish_interval_minutes: int = 5
     instagram_daily_publish_cap: int = 10
