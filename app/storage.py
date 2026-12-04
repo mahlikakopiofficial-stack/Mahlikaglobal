@@ -87,15 +87,16 @@ def list_drafts():
             LEFT JOIN publications pi ON pi.draft_id=d.id AND pi.platform='instagram'
             LEFT JOIN publications py ON py.draft_id=d.id AND py.platform='youtube'
             ORDER BY d.id DESC LIMIT 100""").fetchall()
-        return [_draft_record(row) for row in rows]
+        return [_draft_record(row, include_payload=False) for row in rows]
 
-def _draft_record(row):
+def _draft_record(row, include_payload=True):
     item = dict(row)
     raw = item.pop('payload_json', '{}')
-    try:
-        item['payload'] = json.loads(raw or '{}')
-    except (ValueError, TypeError):
-        item['payload'] = {}
+    if include_payload:
+        try:
+            item['payload'] = json.loads(raw or '{}')
+        except (ValueError, TypeError):
+            item['payload'] = {}
     return item
 
 def get_draft(draft_id):
