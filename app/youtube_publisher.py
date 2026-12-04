@@ -1,5 +1,6 @@
 import asyncio
 from datetime import datetime, timezone
+from pathlib import Path
 from .config import settings
 from .content import market_caption, news_caption
 from .graphics import create_market_card, create_news_card
@@ -54,7 +55,7 @@ async def publish_one_youtube_draft(draft_id, confirm=False):
 async def publish_approved_youtube_drafts():
     if not settings.auto_publish_youtube:
         return {"enabled": False, "published": 0}
-    if not __import__("pathlib").Path(settings.youtube_token_file).exists():
+    if not Path(settings.youtube_token_file).exists():
         return {"enabled": True, "published": 0, "reason": "YouTube OAuth token is not configured."}
     recent = count_recent_publications("youtube")
     capacity = max(settings.youtube_daily_publish_cap - recent, 0)
