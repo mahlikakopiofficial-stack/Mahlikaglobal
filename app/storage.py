@@ -37,6 +37,9 @@ def init_db():
             created_at TEXT NOT NULL,
             reviewed_at TEXT
         )""")
+        draft_columns = {row['name'] for row in db.execute("PRAGMA table_info(drafts)").fetchall()}
+        if 'news_id' not in draft_columns:
+            db.execute("ALTER TABLE drafts ADD COLUMN news_id INTEGER")
         db.execute("""CREATE TABLE IF NOT EXISTS news_items (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             fingerprint TEXT NOT NULL UNIQUE,
@@ -51,7 +54,19 @@ def init_db():
             draft_created INTEGER NOT NULL DEFAULT 0,
             first_seen_at TEXT NOT NULL
         )""")
+        db.execute("""CREATE TABLE IF NOT EXISTS publications (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            draft_id INTEGER NOT NULL,
+            platform TEXT NOT NULL,
+            status TEXT NOT NULL,
+            remote_id TEXT,
+            error TEXT,
+            created_at TEXT NOT NULL,
+            completed_at TEXT,
+            UNIQUE(draft_id, platform)
+        )""")
         db.execute("CREATE INDEX IF NOT EXISTS idx_news_major_published ON news_items(is_major, published DESC)")
+        db.execute("CREATE INDEX IF NOT EXISTS idx_drafts_status_created ON drafts(status, created_at)")
 
 def create_draft(caption, kind='market', platform='all'):
     init_db()
@@ -63,8 +78,16 @@ def create_draft(caption, kind='market', platform='all'):
 def list_drafts():
     init_db()
     with db_session() as db:
-        rows = db.execute("SELECT * FROM drafts ORDER BY id DESC LIMIT 100").fetchall()
+        rows = db.execute("""SELECT d.*, p.status AS instagram_status, p.remote_id AS instagram_remote_id
+            FROM drafts d LEFT JOIN publications p ON p.draft_id=d.id AND p.platform='instagram'
+            ORDER BY d.id DESC LIMIT 100""").fetchall()
         return [dict(row) for row in rows]
+
+def get_draft(draft_id):
+    init_db()
+    with db_session() as db:
+        row = db.execute("SELECT * FROM drafts WHERE id=?", (draft_id,)).fetchone()
+        return dict(row) if row else None
 
 def review_draft(draft_id, approve):
     init_db()
@@ -126,6 +149,32 @@ def create_news_draft_once(news_id, caption):
         cur = db.execute("UPDATE news_items SET draft_created=1 WHERE id=? AND draft_created=0", (news_id,))
         if cur.rowcount != 1:
             return None
-        draft = db.execute("INSERT INTO drafts(platform,kind,caption,status,created_at) VALUES('all','news',?,'pending_review',?)",
-                           (caption, datetime.now(timezone.utc).isoformat()))
+        draft = db.execute("INSERT INTO drafts(platform,kind,caption,status,created_at,news_id) VALUES('all','news',?,'pending_review',?,?)",
+                           (caption, datetime.now(timezone.utc).isoformat(), news_id))
         return draft.lastrowid
+
+def begin_publication(draft_id, platform):
+    init_db()
+    with db_session() as db:
+        draft = db.execute("SELECT status FROM drafts WHERE id=?", (draft_id,)).fetchone()
+        if not draft or draft['status'] != 'approved':
+            return None
+        cur = db.execute("""INSERT OR IGNORE INTO publications
+            (draft_id,platform,status,created_at) VALUES(?,?,'publishing',?)""",
+            (draft_id, platform, datetime.now(timezone.utc).isoformat()))
+        return cur.lastrowid if cur.rowcount == 1 else None
+
+def finish_publication(publication_id, status, remote_id=None, error=None):
+    with db_session() as db:
+        db.execute("""UPDATE publications SET status=?,remote_id=?,error=?,completed_at=?
+            WHERE id=? AND status='publishing'""",
+            (status, remote_id, error, datetime.now(timezone.utc).isoformat(), publication_id))
+
+def list_approved_unpublished_drafts(platform='instagram', limit=10):
+    init_db()
+    with db_session() as db:
+        rows = db.execute("""SELECT d.* FROM drafts d
+            LEFT JOIN publications p ON p.draft_id=d.id AND p.platform=?
+            WHERE d.status='approved' AND p.id IS NULL
+            ORDER BY d.id ASC LIMIT ?""", (platform, limit)).fetchall()
+        return [dict(row) for row in rows]
