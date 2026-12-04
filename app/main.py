@@ -22,6 +22,7 @@ from .graphics import create_market_card, create_news_card
 from .instagram_client import instagram_profile, publish_instagram_image
 from .instagram_tokens import instagram_token_status, refresh_instagram_access_token
 from .youtube_client import upload_youtube_video
+from .youtube_live import prepare_live_session, live_session_status, go_live, end_live
 
 scheduler = AsyncIOScheduler(timezone='UTC')
 MEDIA_DIR = Path('media')
@@ -61,6 +62,12 @@ class ReviewRequest(BaseModel):
     approve: bool
 
 class PublishConfirmation(BaseModel):
+    confirm: bool = False
+
+class LiveSessionRequest(BaseModel):
+    title: str
+    description: str = ''
+    privacy_status: str = 'unlisted'
     confirm: bool = False
 
 @app.get('/', response_class=HTMLResponse)
@@ -233,3 +240,47 @@ async def publish_youtube_video_endpoint(
     finally:
         await file.close()
         path.unlink(missing_ok=True)
+
+@app.get('/api/youtube/live/status')
+async def youtube_live_status():
+    try:
+        return await asyncio.to_thread(live_session_status)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail='Could not check YouTube Live status: ' + str(exc)[:250])
+
+@app.post('/api/youtube/live/prepare')
+async def youtube_live_prepare(request: LiveSessionRequest):
+    if not request.confirm:
+        raise HTTPException(status_code=400, detail='Confirm that you want to create a YouTube Live broadcast.')
+    try:
+        return await asyncio.to_thread(
+            prepare_live_session, request.title, request.description, request.privacy_status
+        )
+    except RuntimeError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail='Could not prepare YouTube Live: ' + str(exc)[:250])
+
+@app.post('/api/youtube/live/go-live')
+async def youtube_go_live(request: PublishConfirmation):
+    if not request.confirm:
+        raise HTTPException(status_code=400, detail='Confirm that the connected YouTube Live broadcast should go live.')
+    try:
+        return await asyncio.to_thread(go_live)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail='Could not switch YouTube broadcast live: ' + str(exc)[:250])
+
+@app.post('/api/youtube/live/end')
+async def youtube_end_live(request: PublishConfirmation):
+    if not request.confirm:
+        raise HTTPException(status_code=400, detail='Confirm that you want to end the YouTube Live broadcast.')
+    try:
+        return await asyncio.to_thread(end_live)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail='Could not end YouTube Live: ' + str(exc)[:250])
