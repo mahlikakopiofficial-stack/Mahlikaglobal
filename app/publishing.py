@@ -21,5 +21,5 @@ def connection_status():
         "youtube_ready_to_upload": youtube_token,
         "automatic_youtube_publishing": bool(settings.auto_publish_youtube),
         "automatic_instagram_publishing": bool(settings.auto_publish),
-        "note": "Instagram uses Instagram Login for a Creator/Business account. Instagram images need a public HTTPS media URL. YouTube uploads use a local OAuth token. Live streaming is a separate setup."
+        "note": "Instagram uses Instagram Login for a Creator/Business account. Instagram images need a public HTTPS media URL. YouTube uploads use a local OAuth token. YouTube Live event controls are included; a separate encoder is required to send video and audio."
     }
