@@ -3,6 +3,8 @@ import mimetypes
 from .config import settings
 
 YOUTUBE_UPLOAD_SCOPE = "https://www.googleapis.com/auth/youtube.upload"
+YOUTUBE_LIVE_SCOPE = "https://www.googleapis.com/auth/youtube.force-ssl"
+YOUTUBE_SCOPES = [YOUTUBE_UPLOAD_SCOPE, YOUTUBE_LIVE_SCOPE]
 
 def upload_youtube_video(video_path, title, description="", privacy_status=None):
     """Upload one local video using a user-authorized YouTube OAuth token."""
@@ -17,7 +19,7 @@ def upload_youtube_video(video_path, title, description="", privacy_status=None)
     token_path = Path(settings.youtube_token_file)
     if not token_path.exists():
         raise RuntimeError("YouTube is not connected. Add your OAuth Desktop client file and run scripts/connect_youtube.bat.")
-    credentials = Credentials.from_authorized_user_file(str(token_path), [YOUTUBE_UPLOAD_SCOPE])
+    credentials = Credentials.from_authorized_user_file(str(token_path), YOUTUBE_SCOPES)
     if credentials.expired and credentials.refresh_token:
         credentials.refresh(Request())
         token_path.parent.mkdir(parents=True, exist_ok=True)
