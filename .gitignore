@@ -18,3 +18,5 @@ media/*.png
 data/*.json
 media/*.jpg
 media/uploads/
+
+data/
