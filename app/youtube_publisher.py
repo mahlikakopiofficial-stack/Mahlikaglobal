@@ -51,7 +51,7 @@ async def publish_one_youtube_draft(draft_id, confirm=False):
             settings.youtube_privacy_status
         )
         finish_publication(publication_id, "published", remote_id=result["video_id"])
-        return {"status": "published", "platform": "youtube", **result}
+        return {"status": "published", "platform": "youtube", "voiceover": bool(voice_path), **result}
     except Exception as exc:
         finish_publication(publication_id, "failed", error=str(exc)[:500])
         raise
