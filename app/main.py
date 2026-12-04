@@ -4,6 +4,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+from pathlib import Path
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from .config import settings
 from .sources import market_snapshot, major_news
@@ -13,8 +14,11 @@ from .storage import (init_db, create_draft, list_drafts, review_draft,
                       ingest_news_items, list_major_news, get_news_item,
                       create_news_draft_once)
 from .scheduler import scheduled_news_cycle
+from .graphics import create_market_card, create_news_card
 
 scheduler = AsyncIOScheduler(timezone='UTC')
+MEDIA_DIR = Path('media')
+MEDIA_DIR.mkdir(parents=True, exist_ok=True)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -32,6 +36,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title=settings.app_name, version="0.3.0", lifespan=lifespan)
 app.mount('/static', StaticFiles(directory='app/static'), name='static')
+app.mount('/media', StaticFiles(directory=str(MEDIA_DIR)), name='media')
 
 class ReviewRequest(BaseModel):
     approve: bool
@@ -112,3 +117,16 @@ async def review(draft_id: int, request: ReviewRequest):
     if not review_draft(draft_id, request.approve):
         raise HTTPException(status_code=404, detail='Pending draft not found')
     return {'id': draft_id, 'status': 'approved' if request.approve else 'rejected'}
+
+@app.post('/api/cards/market')
+async def generate_market_card():
+    path = create_market_card(await market_snapshot())
+    return {'url': '/media/' + path.name, 'filename': path.name, 'format': '1080x1350 PNG'}
+
+@app.post('/api/cards/news/item/{news_id}')
+async def generate_news_card(news_id: int):
+    item = get_news_item(news_id)
+    if not item or not item.get('is_major'):
+        raise HTTPException(status_code=404, detail='Major news item not found')
+    path = create_news_card(item)
+    return {'url': '/media/' + path.name, 'filename': path.name, 'format': '1080x1350 PNG'}
