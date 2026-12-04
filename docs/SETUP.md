@@ -16,10 +16,10 @@ Set SCHEDULED_NEWS_ENABLED=false in .env to pause the scheduled news collector. 
 
 ## Social account setup
 
-See INTEGRATIONS.md for the complete Instagram Login and YouTube OAuth instructions.
+See INTEGRATIONS.md for complete Instagram Login and YouTube OAuth instructions.
 
 - Instagram needs a Creator/Business account, a Meta Business app with Instagram Login permissions, a token and account ID, and a public HTTPS media host. Localhost alone cannot be reached by Meta.
-- YouTube requires a Google OAuth Desktop client JSON file and a one-time browser authorization. Run scripts/connect_youtube.bat.
+- YouTube requires a Google OAuth Desktop client JSON file and a one-time browser authorization. Run scripts/connect_youtube.bat. The current authorization includes video upload and Live broadcast management permissions.
 - Credentials and local tokens are saved under data/ or in .env. The entire data/ folder is excluded from Git.
 
 Do not set AUTO_PUBLISH=true until Instagram connectivity and public media hosting have been verified and test posts reviewed.
