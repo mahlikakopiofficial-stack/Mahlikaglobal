@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     refresh_interval_seconds: int = 300
     news_max_items: int = 30
     news_refresh_minutes: int = 15
+    news_cache_seconds: int = 300
     scheduled_news_enabled: bool = True
     max_news_drafts_per_cycle: int = 3
     coingecko_base_url: str = 'https://api.coingecko.com/api/v3'
