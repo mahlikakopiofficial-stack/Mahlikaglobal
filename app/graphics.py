@@ -73,6 +73,13 @@ def create_market_card(snapshot):
         if isinstance(change, (int, float)):
             delta = ("+" if change > 0 else "") + format(change, ".2f") + "%  /  24H"
             draw.text((112, y + 45), delta, font=_font(17), fill=GREEN if change >= 0 else RED)
+            center = 700
+            draw.line((590, y + 73, 810, y + 73), fill=LINE, width=4)
+            width = min(abs(change) * 9, 100)
+            left = center if change >= 0 else center - width
+            right = center + width if change >= 0 else center
+            draw.rounded_rectangle((left, y + 66, right, y + 80), radius=6,
+                                   fill=GREEN if change >= 0 else RED)
         y += 114
     fx = snapshot.get("fx", {})
     rates = list(fx.get("rates", {}).items())[:5]
@@ -92,21 +99,21 @@ def create_news_card(item):
     image, draw = _new_canvas("News brief")
     draw.text((92, 260), "MAJOR FINANCIAL NEWS", font=_font(28, True), fill=GOLD)
     title = str(item.get("title", "Headline unavailable")).strip()
-    font = _font(45, True)
-    lines = _wrap(draw, title, font, 850)[:8]
+    font = _font(42, True)
+    lines = _wrap(draw, title, font, 850)[:6]
     y = 345
     for line in lines:
         draw.text((92, y), line, font=font, fill=WHITE)
-        y += 66
-    y += 44
+        y += 58
+    y += 30
     draw.line((92, y, 988, y), fill=LINE, width=3)
-    y += 42
+    y += 36
     draw.text((92, y), "PUBLISHER", font=_font(17, True), fill=MUTED)
     draw.text((92, y + 31), str(item.get("source", "Original publisher"))[:64], font=_font(26, True), fill=GOLD)
-    y += 112
+    y += 102
     draw.text((92, y), "PUBLISHED", font=_font(17, True), fill=MUTED)
     draw.text((92, y + 31), str(item.get("published") or "Date not supplied")[:64], font=_font(20), fill=WHITE)
-    y += 110
+    y += 100
     topics = ", ".join(item.get("topics", [])) or "Financial news"
     draw.text((92, y), "TOPICS  " + topics[:90], font=_font(18), fill=MUTED)
     draw.line((92, 1170, 988, 1170), fill=LINE, width=2)
