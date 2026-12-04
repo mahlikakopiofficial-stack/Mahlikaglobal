@@ -40,6 +40,8 @@ def init_db():
         draft_columns = {row['name'] for row in db.execute("PRAGMA table_info(drafts)").fetchall()}
         if 'news_id' not in draft_columns:
             db.execute("ALTER TABLE drafts ADD COLUMN news_id INTEGER")
+        if 'payload_json' not in draft_columns:
+            db.execute("ALTER TABLE drafts ADD COLUMN payload_json TEXT NOT NULL DEFAULT '{}'")
         db.execute("""CREATE TABLE IF NOT EXISTS news_items (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             fingerprint TEXT NOT NULL UNIQUE,
@@ -68,11 +70,11 @@ def init_db():
         db.execute("CREATE INDEX IF NOT EXISTS idx_news_major_published ON news_items(is_major, published DESC)")
         db.execute("CREATE INDEX IF NOT EXISTS idx_drafts_status_created ON drafts(status, created_at)")
 
-def create_draft(caption, kind='market', platform='all'):
+def create_draft(caption, kind='market', platform='all', payload=None):
     init_db()
     with db_session() as db:
-        cur = db.execute("INSERT INTO drafts(platform,kind,caption,status,created_at) VALUES(?,?,?,'pending_review',?)",
-                         (platform, kind, caption, datetime.now(timezone.utc).isoformat()))
+        cur = db.execute("INSERT INTO drafts(platform,kind,caption,status,created_at,payload_json) VALUES(?,?,?,'pending_review',?,?)",
+                         (platform, kind, caption, datetime.now(timezone.utc).isoformat(), json.dumps(payload or {})))
         return cur.lastrowid
 
 def list_drafts():
@@ -85,13 +87,22 @@ def list_drafts():
             LEFT JOIN publications pi ON pi.draft_id=d.id AND pi.platform='instagram'
             LEFT JOIN publications py ON py.draft_id=d.id AND py.platform='youtube'
             ORDER BY d.id DESC LIMIT 100""").fetchall()
-        return [dict(row) for row in rows]
+        return [_draft_record(row) for row in rows]
+
+def _draft_record(row):
+    item = dict(row)
+    raw = item.pop('payload_json', '{}')
+    try:
+        item['payload'] = json.loads(raw or '{}')
+    except (ValueError, TypeError):
+        item['payload'] = {}
+    return item
 
 def get_draft(draft_id):
     init_db()
     with db_session() as db:
         row = db.execute("SELECT * FROM drafts WHERE id=?", (draft_id,)).fetchone()
-        return dict(row) if row else None
+        return _draft_record(row) if row else None
 
 def review_draft(draft_id, approve):
     init_db()
@@ -181,7 +192,7 @@ def list_approved_unpublished_drafts(platform='instagram', limit=10):
             LEFT JOIN publications p ON p.draft_id=d.id AND p.platform=?
             WHERE d.status='approved' AND p.id IS NULL
             ORDER BY d.id ASC LIMIT ?""", (platform, limit)).fetchall()
-        return [dict(row) for row in rows]
+        return [_draft_record(row) for row in rows]
 
 def count_recent_publications(platform='instagram'):
     init_db()
