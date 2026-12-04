@@ -6,8 +6,6 @@ def test_video_generator_builds_mp4_output(tmp_path, monkeypatch):
     import app.video as video
     source = tmp_path / "card.png"
     Image.new("RGB", (1080, 1350), "black").save(source)
-    output_dir = tmp_path / "output"
-    monkeypatch.setattr(video.Path, "__new__", Path.__new__)
     monkeypatch.setattr(video.imageio_ffmpeg, "get_ffmpeg_exe", lambda: "ffmpeg-test")
 
     class Completed:
