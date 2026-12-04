@@ -11,14 +11,18 @@
 - [x] Scheduled news collection and draft creation
 - [x] Market and news caption generation
 - [x] SQLite editorial draft queue with approve/reject workflow
+- [x] Approved market snapshot stored with draft for consistent captions and graphics
 - [x] Dashboard automation status and news draft actions
 - [x] Branded 1080 x 1350 market/news graphic generation
+- [x] Short vertical MP4 rendering from approved graphics
 - [x] Instagram Login publishing adapter and account check
 - [x] Instagram approved-draft manual publish with confirmation
 - [x] Opt-in Instagram auto-publisher with per-cycle and rolling daily caps
 - [x] Local Instagram long-lived token cache and scheduled renewal attempts
 - [x] YouTube OAuth Desktop authorization helper
 - [x] Explicit-confirmation YouTube video upload (Unlisted by default)
+- [x] Manual generated-short upload for approved drafts
+- [x] Opt-in scheduled YouTube upload for approved drafts with per-cycle and daily caps
 - [x] YouTube Live broadcast and RTMP stream creation/binding
 - [x] YouTube Live status, Go Live, and End broadcast controls
 - [x] Local-only storage for YouTube Live stream details
@@ -31,10 +35,10 @@
 - [ ] Deploy a secure public HTTPS media host for Instagram images
 - [ ] Verify live Instagram publishing on a test post
 - [ ] Configure YouTube OAuth on the user's PC and verify an Unlisted upload
-- [ ] Test YouTube Live with a connected encoder and an Unlisted event
-- [ ] Add built-in video encoder/live programme generation and always-on stream supervision
-- [ ] Add generated video clips and scheduled YouTube publishing
+- [ ] Test YouTube generated short uploads on an Unlisted event
+- [ ] Add optional narration/voiceover and richer video scenes
+- [ ] Add a built-in live encoder/programme generator and always-on stream supervision
 - [ ] Add operational alerts, retention controls, and a deployment backup guide
 - [ ] Add richer news scoring and review rules with human editorial checks
 
-Publishing is not production-ready until platform credentials, required access, public media hosting, and real-account tests are completed. The Live controls do not encode or transmit audio/video themselves. No trade execution or individualized buy/sell recommendations.
+Publishing is not production-ready until platform credentials, required access, public media hosting, and real-account tests are completed. Generated short videos have no narration yet. Live controls do not encode or transmit audio/video themselves. No trade execution or individualized buy/sell recommendations.
