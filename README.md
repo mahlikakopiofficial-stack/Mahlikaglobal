@@ -15,6 +15,7 @@ MAHLIKA Global is a local-first financial media monitoring and editorial workflo
 - Optional Instagram auto-publishing of approved drafts (disabled by default).
 - Instagram long-lived token cache and renewal scheduler.
 - YouTube Desktop OAuth helper and explicit-confirmation video upload (Unlisted by default).
+- YouTube Live session creation, RTMP stream binding, readiness check, Go Live, and End controls.
 - Windows setup scripts and GitHub Actions tests.
 
 ## Run on Windows
@@ -28,12 +29,12 @@ See docs/SETUP.md and docs/INTEGRATIONS.md.
 
 ## Important limitations
 
-The app has not been installed or tested on the user's PC yet. Real social posting still needs official Meta/Google authorization, public HTTPS media hosting for Instagram, and verification against the user's actual accounts. The local news scheduler only creates reviewable drafts while the app is running.
+The app has not been installed or tested on the user's PC yet. Real Instagram posting still needs official Meta authorization and public HTTPS media hosting. Instagram automatic publishing is opt-in and will only process approved drafts.
 
-YouTube uploads currently require a finished video supplied by the user; automatic video creation, scheduled YouTube posting, and YouTube Live control are not yet implemented. Continuous live streaming also needs an always-on computer or server and an encoder.
+YouTube uploads currently require a finished video supplied by the user; automatic video generation and scheduled YouTube posting are not yet implemented. YouTube Live controls create and manage the event and RTMP stream, but an external encoder must send the live audio/video. The stream key is sensitive and stays in a local ignored file. The encoder computer must stay online.
 
 Crypto data availability and rate limits may vary. FX data is daily reference data, not a live broker quote. News scoring is a rules-based editorial filter and does not independently verify a headline. Content is general information only. No trading execution or individual buy/sell recommendations are included.
 
 ## Security
 
-Never commit API keys, OAuth tokens, passwords, or .env files. The entire data/ folder is ignored by Git. Keep credentials only in local files and use the official platform authorization flows.
+Never commit API keys, OAuth tokens, passwords, or .env files. The entire data/ folder is ignored by Git. Keep credentials only in local files and use the official platform authorization flows. The dashboard defaults to localhost; do not expose it as a public website without adding strong authentication and access controls.
