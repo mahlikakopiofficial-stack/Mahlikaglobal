@@ -1,4 +1,5 @@
 from pathlib import Path
+import mimetypes
 from .config import settings
 
 YOUTUBE_UPLOAD_SCOPE = "https://www.googleapis.com/auth/youtube.upload"
@@ -38,7 +39,7 @@ def upload_youtube_video(video_path, title, description="", privacy_status=None)
             "snippet": {"title": title[:100], "description": description[:5000], "categoryId": "25"},
             "status": {"privacyStatus": privacy}
         },
-        media_body=MediaFileUpload(str(path), mimetype="video/mp4", chunksize=8 * 1024 * 1024, resumable=True)
+        media_body=MediaFileUpload(str(path), mimetype=mimetypes.guess_type(str(path))[0] or "application/octet-stream", chunksize=8 * 1024 * 1024, resumable=True)
     )
     response = None
     while response is None:
