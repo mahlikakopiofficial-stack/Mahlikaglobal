@@ -20,6 +20,7 @@ See INTEGRATIONS.md for complete Instagram Login and YouTube OAuth instructions.
 
 - Instagram needs a Creator/Business account, a Meta Business app with Instagram Login permissions, a token and account ID, and a public HTTPS media host. Localhost alone cannot be reached by Meta.
 - YouTube requires a Google OAuth Desktop client JSON file and a one-time browser authorization. Run scripts/connect_youtube.bat. The current authorization includes video upload and Live broadcast management permissions.
+- Narration uses a local Windows speech voice. The default preference is Zira. Change VOICE_NAME_HINT in .env to a voice installed on your PC, or set VOICEOVER_ENABLED=false to create silent shorts.
 - Credentials and local tokens are saved under data/ or in .env. The entire data/ folder is excluded from Git.
 
 YouTube and Instagram automatic publishing are both disabled by default. Do not set AUTO_PUBLISH or AUTO_PUBLISH_YOUTUBE to true until the relevant account connections and Unlisted test publishing have been verified. YouTube automatic publishing only uploads drafts that you have approved.
