@@ -13,17 +13,15 @@ class Settings(BaseSettings):
     max_news_drafts_per_cycle: int = 3
     coingecko_base_url: str = 'https://api.coingecko.com/api/v3'
     frankfurter_base_url: str = 'https://api.frankfurter.app'
-    meta_graph_version: str = 'v22.0'
-    meta_page_id: str = ''
-    meta_page_access_token: str = ''
+    instagram_graph_version: str = 'v27.0'
     instagram_user_id: str = ''
     instagram_access_token: str = ''
-    youtube_client_id: str = ''
-    youtube_client_secret: str = ''
-    youtube_refresh_token: str = ''
-    youtube_channel_id: str = ''
+    public_media_base_url: str = ''
+    youtube_client_secrets_file: str = 'data/google_client_secret.json'
+    youtube_token_file: str = 'data/youtube_token.json'
+    youtube_privacy_status: str = 'unlisted'
     auto_publish: bool = False
-    publish_interval_minutes: int = 60
+    publish_interval_minutes: int = 5
     model_config = SettingsConfigDict(env_file='.env', env_file_encoding='utf-8', extra='ignore')
 
 settings = Settings()
