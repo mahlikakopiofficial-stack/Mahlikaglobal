@@ -10,11 +10,10 @@ Setup checklist:
 1. Create a Meta app using the Business app type and add the Instagram API with Instagram Login product.
 2. Configure the permissions for this workflow: instagram_business_basic and instagram_business_content_publish.
 3. Generate an Instagram User access token for the professional account. Use the long-lived token supplied by the Meta app flow.
-4. Use the profile-check function in this project to verify the account and obtain its user_id.
-5. Put the account ID and token in the local .env as INSTAGRAM_USER_ID and INSTAGRAM_ACCESS_TOKEN.
-6. Configure PUBLIC_MEDIA_BASE_URL as the public HTTPS origin serving this app's /media/ folder.
+4. Put the account ID and token in the local .env as INSTAGRAM_USER_ID and INSTAGRAM_ACCESS_TOKEN.
+5. Configure PUBLIC_MEDIA_BASE_URL as the public HTTPS origin serving this app's /media/ folder.
 
-**Public media is required.** Meta fetches the image from the URL supplied to the publishing endpoint. A server bound only to 127.0.0.1 is not reachable by Meta and cannot publish an image. Do not expose the local development server directly to the internet; use a properly deployed HTTPS host with appropriate access controls.
+**Public media is required.** Meta fetches the image from the URL supplied to the publishing endpoint. A server bound only to 127.0.0.1 is not reachable by Meta and cannot publish an image. Do not expose the local development server directly to the internet; use a properly deployed HTTPS media host with appropriate access controls.
 
 Generated post cards are converted to JPEG before Instagram publishing. Drafts must be approved before manual publication. Automatic Instagram posting is disabled by default. To enable it only after all checks are complete, set AUTO_PUBLISH=true. The scheduler sends approved drafts only, at most one per cycle and no more than the configured rolling 24-hour cap (default 10). Do not enable unattended posting until you have reviewed several test posts.
 
@@ -34,11 +33,17 @@ Setup:
 5. The authorized-user token is stored at data/youtube_token.json. It is ignored by Git.
 6. In the dashboard, use the YouTube video upload form. It requires a finished video file and explicit confirmation. The default visibility is Unlisted for testing.
 
-The uploader uses the youtube.upload scope and refreshes Google OAuth credentials when needed. A new Google Cloud project may be subject to YouTube API verification/audit or upload restrictions; check the messages shown in your Google Cloud and YouTube accounts.
+The OAuth helper requests youtube.upload and youtube.force-ssl scopes. The latter is needed for the Live broadcast/stream controls. The uploader refreshes Google OAuth credentials when needed. A new Google Cloud project may be subject to YouTube API verification/audit or upload restrictions; check the messages shown in your Google Cloud and YouTube accounts.
 
-## YouTube Live
+## YouTube Live broadcast setup
 
-YouTube Live is not wired up in this version. A Live workflow needs the YouTube Live Streaming API to create a broadcast and stream, then an encoder to send the actual audio/video continuously. The encoder host must stay online for the stream duration. The current code only uploads finished videos.
+The dashboard can prepare an Unlisted or Private broadcast, create an RTMP stream, bind the stream to the broadcast, check encoder readiness, switch the broadcast live, and end the broadcast. Public Live events are disabled in this initial setup.
+
+After preparing a broadcast, the dashboard displays the RTMP server address and stream key. Treat the stream key like a password. It is saved only in data/youtube_live_state.json, which is excluded from Git. Do not share it or put it in chat or source code.
+
+**An encoder is still required.** The YouTube API creates the event and stream connection details; it does not generate or send the actual picture and sound. Use a compatible video encoder to send the MAHLIKA live programme to the RTMP server. The encoder computer must remain online. When YouTube reports the incoming stream as active, use the dashboard's Go Live control. End the event from the dashboard after stopping the encoder.
+
+YouTube Live must already be enabled for the channel. Google may deny creation if the channel does not currently have live-streaming permission or the API project lacks required access. If creation is blocked, check YouTube channel Live settings and Google Cloud API access.
 
 ## Publishing safeguards
 
@@ -47,4 +52,5 @@ YouTube Live is not wired up in this version. A Live workflow needs the YouTube 
 - Automated Instagram publishing only processes approved drafts.
 - Each draft/platform pair can only be submitted once by this release. Failed requests are logged and are not automatically retried, avoiding accidental duplicate posts after ambiguous network failures.
 - YouTube uploads require explicit confirmation and default to Unlisted.
+- YouTube Live events are Unlisted or Private by default and require explicit confirmation before preparation, starting, and ending.
 - No trading execution or individualized buy/sell recommendations are included.
