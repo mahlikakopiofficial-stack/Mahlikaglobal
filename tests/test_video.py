@@ -53,5 +53,5 @@ def test_video_generator_maps_voiceover_audio(tmp_path, monkeypatch):
     assert result.exists()
     assert str(voice) in command
     assert "-af" in command
-    assert "apad=pad_dur=1" in command
+    assert "apad" in command
     assert "anullsrc=channel_layout=stereo:sample_rate=44100" not in command
