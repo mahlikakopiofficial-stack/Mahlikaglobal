@@ -11,8 +11,13 @@ def test_video_generator_builds_mp4_output(tmp_path, monkeypatch):
     class Completed:
         returncode = 0
         stderr = ""
+        stdout = ""
 
     def fake_run(command, capture_output, text, timeout, check):
+        if "-encoders" in command:
+            result = Completed()
+            result.stdout = " V..... libx264 H.264 encoder"
+            return result
         target = Path(command[-1])
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(b"fake mp4")
