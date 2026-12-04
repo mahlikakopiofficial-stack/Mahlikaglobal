@@ -8,6 +8,9 @@ class Settings(BaseSettings):
     database_path: str = 'data/mahlika.db'
     refresh_interval_seconds: int = 300
     news_max_items: int = 30
+    news_refresh_minutes: int = 15
+    scheduled_news_enabled: bool = True
+    max_news_drafts_per_cycle: int = 3
     coingecko_base_url: str = 'https://api.coingecko.com/api/v3'
     frankfurter_base_url: str = 'https://api.frankfurter.app'
     meta_graph_version: str = 'v22.0'
