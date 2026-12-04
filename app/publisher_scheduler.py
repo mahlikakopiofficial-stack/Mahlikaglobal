@@ -34,9 +34,9 @@ async def publish_approved_instagram_drafts():
                 image_path = create_news_card(item)
                 caption = draft["caption"]
             else:
-                snapshot = await market_snapshot()
+                snapshot = draft.get('payload') or await market_snapshot()
                 image_path = create_market_card(snapshot)
-                caption = market_caption(snapshot)
+                caption = draft['caption']
             result = await publish_instagram_image(image_path, caption)
             finish_publication(publication_id, "published", remote_id=result["media_id"])
             published += 1
