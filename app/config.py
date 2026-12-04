@@ -27,6 +27,9 @@ class Settings(BaseSettings):
     youtube_daily_publish_cap: int = 3
     max_youtube_posts_per_cycle: int = 1
     youtube_video_duration_seconds: int = 20
+    voiceover_enabled: bool = True
+    voice_name_hint: str = 'Zira'
+    voice_rate: int = 165
     auto_publish: bool = False
     publish_interval_minutes: int = 5
     instagram_daily_publish_cap: int = 10
