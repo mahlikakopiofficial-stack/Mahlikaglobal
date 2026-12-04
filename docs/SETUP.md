@@ -22,7 +22,7 @@ See INTEGRATIONS.md for complete Instagram Login and YouTube OAuth instructions.
 - YouTube requires a Google OAuth Desktop client JSON file and a one-time browser authorization. Run scripts/connect_youtube.bat. The current authorization includes video upload and Live broadcast management permissions.
 - Credentials and local tokens are saved under data/ or in .env. The entire data/ folder is excluded from Git.
 
-Do not set AUTO_PUBLISH=true until Instagram connectivity and public media hosting have been verified and test posts reviewed.
+YouTube and Instagram automatic publishing are both disabled by default. Do not set AUTO_PUBLISH or AUTO_PUBLISH_YOUTUBE to true until the relevant account connections and Unlisted test publishing have been verified. YouTube automatic publishing only uploads drafts that you have approved.
 
 ## Data notes
 
