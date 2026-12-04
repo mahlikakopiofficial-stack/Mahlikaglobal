@@ -1,6 +1,7 @@
 # MAHLIKA Global roadmap
 
 ## Implemented foundation
+
 - [x] FastAPI local dashboard
 - [x] Public crypto price feed
 - [x] Daily FX reference rates, clearly labeled as non-live
@@ -11,15 +12,25 @@
 - [x] Market and news caption generation
 - [x] SQLite editorial draft queue with approve/reject workflow
 - [x] Dashboard automation status and news draft actions
-- [x] Publishing connection status and fail-closed adapters
-- [x] Windows setup scripts
-- [x] GitHub Actions test workflow
+- [x] Branded 1080 x 1350 market/news graphic generation
+- [x] Instagram Login publishing adapter and account check
+- [x] Instagram approved-draft manual publish with confirmation
+- [x] Opt-in Instagram auto-publisher with per-cycle and rolling daily caps
+- [x] Local Instagram long-lived token cache and scheduled renewal attempts
+- [x] YouTube OAuth Desktop authorization helper
+- [x] Explicit-confirmation YouTube video upload (Unlisted by default)
+- [x] GitHub Actions tests
 
-## Remaining stages
-- [ ] Post image/chart card generation
-- [ ] Official Meta OAuth and Page/Instagram publishing adapters
-- [ ] YouTube OAuth, video upload queue, and live-broadcast controls
-- [ ] Scheduled publishing with explicit platform authorization and post logs
-- [ ] Retry handling, monitoring, and production deployment guide
+## Remaining implementation and deployment work
 
-All current scheduled social-content items are drafts for review, not automatic posts. Publishing remains disabled until official access is configured. No trade execution or personalized buy/sell recommendations.
+- [ ] Run the full project locally on the target Windows PC and verify real feeds
+- [ ] Configure Meta app/account permissions and verify Instagram access
+- [ ] Deploy a secure public HTTPS media host for Instagram images
+- [ ] Verify live Instagram publishing on a test post
+- [ ] Configure YouTube OAuth on the user's PC and verify an Unlisted upload
+- [ ] Add generated video clips and scheduled YouTube publishing
+- [ ] Add YouTube Live broadcast/stream management and an always-on encoder host
+- [ ] Add operational alerts, retention controls, and a deployment backup guide
+- [ ] Add richer news scoring and review rules with human editorial checks
+
+Publishing is not production-ready until platform credentials, required access, public media hosting, and real-account tests are completed. No trade execution or individualized buy/sell recommendations.
