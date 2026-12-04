@@ -21,9 +21,14 @@ The app stores a local token cache at data/instagram_token.json, ignored by Git.
 
 Meta may require additional app access/review depending on whose accounts the app serves.
 
-## YouTube video uploads
+## YouTube uploads and automated shorts
 
-The project supports a user-confirmed video upload to the connected channel. It does not create narrated videos or schedule YouTube uploads automatically yet.
+The project supports two YouTube upload paths:
+
+- Manual upload: select a finished video file in the dashboard. The default visibility is Unlisted and the upload requires an explicit confirmation.
+- Generated short: approve a market/news draft, then use the editorial queue's Create & upload YouTube video button. MAHLIKA renders a 20-second vertical MP4 from the branded card and uploads it. The generated clip currently has a silent audio track and no voice narration or music.
+
+Automatic YouTube uploads are disabled by default. To enable only after testing, set AUTO_PUBLISH_YOUTUBE=true. The scheduler processes approved drafts only, creates one video per cycle by default, runs every 60 minutes by default, and caps successful uploads at three per rolling 24-hour period. The default privacy is Unlisted. The market graphic and caption use the stored market snapshot that was submitted for review.
 
 Setup:
 1. In Google Cloud, create a project and enable the YouTube Data API v3.
@@ -31,9 +36,9 @@ Setup:
 3. Download the OAuth client JSON and put it at data/google_client_secret.json on your PC.
 4. Run scripts/connect_youtube.bat. A browser window opens for Google consent.
 5. The authorized-user token is stored at data/youtube_token.json. It is ignored by Git.
-6. In the dashboard, use the YouTube video upload form. It requires a finished video file and explicit confirmation. The default visibility is Unlisted for testing.
+6. In the dashboard, test with an Unlisted upload before considering automatic publishing.
 
-The OAuth helper requests youtube.upload and youtube.force-ssl scopes. The latter is needed for the Live broadcast/stream controls. The uploader refreshes Google OAuth credentials when needed. A new Google Cloud project may be subject to YouTube API verification/audit or upload restrictions; check the messages shown in your Google Cloud and YouTube accounts.
+The OAuth helper requests youtube.upload and youtube.force-ssl scopes. The latter is needed for Live broadcast/stream controls. The uploader refreshes Google OAuth credentials when needed. A new Google Cloud project may be subject to YouTube API verification/audit or upload restrictions; check the messages shown in your Google Cloud and YouTube accounts.
 
 ## YouTube Live broadcast setup
 
@@ -47,10 +52,10 @@ YouTube Live must already be enabled for the channel. Google may deny creation i
 
 ## Publishing safeguards
 
-- AUTO_PUBLISH=false is the default.
+- AUTO_PUBLISH=false and AUTO_PUBLISH_YOUTUBE=false are the defaults.
 - Manual Instagram publishing requires an approved draft and a confirmation.
-- Automated Instagram publishing only processes approved drafts.
+- Automated Instagram and YouTube publishing only process approved drafts.
 - Each draft/platform pair can only be submitted once by this release. Failed requests are logged and are not automatically retried, avoiding accidental duplicate posts after ambiguous network failures.
-- YouTube uploads require explicit confirmation and default to Unlisted.
+- YouTube uploads and Live controls require explicit confirmations; video uploads default to Unlisted.
 - YouTube Live events are Unlisted or Private by default and require explicit confirmation before preparation, starting, and ending.
 - No trading execution or individualized buy/sell recommendations are included.
