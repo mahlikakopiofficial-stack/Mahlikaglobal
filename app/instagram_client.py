@@ -4,9 +4,10 @@ from urllib.parse import quote
 import httpx
 from PIL import Image
 from .config import settings
+from .instagram_tokens import get_instagram_access_token
 
 def _required_settings():
-    if not settings.instagram_access_token:
+    if not get_instagram_access_token():
         raise RuntimeError("Instagram access token is not configured.")
     if not settings.instagram_user_id:
         raise RuntimeError("Instagram professional account ID is not configured.")
@@ -20,8 +21,8 @@ async def instagram_profile():
         raise RuntimeError("Instagram access token is not configured.")
     url = f"https://graph.instagram.com/{settings.instagram_graph_version}/me"
     async with httpx.AsyncClient(timeout=25) as client:
-        response = await client.get(url, params={"fields": "user_id,username,account_type"},
-                                    headers={"Authorization": f"Bearer {settings.instagram_access_token}"})
+        response = await client.get(url, params={"fields": "user_id,username"},
+                                    headers={"Authorization": f"Bearer {get_instagram_access_token()}"})
         data = response.json()
         if response.is_error:
             message = data.get("error", {}).get("message", "Instagram profile check failed.")
@@ -39,7 +40,7 @@ async def publish_instagram_image(image_path, caption):
     base = _required_settings()
     image_file = make_public_jpeg(image_path)
     image_url = base + "/media/" + quote(image_file.name)
-    headers = {"Authorization": f"Bearer {settings.instagram_access_token}"}
+    headers = {"Authorization": f"Bearer {get_instagram_access_token()}"}
     root = f"https://graph.instagram.com/{settings.instagram_graph_version}"
     async with httpx.AsyncClient(timeout=45) as client:
         create = await client.post(f"{root}/{settings.instagram_user_id}/media",
