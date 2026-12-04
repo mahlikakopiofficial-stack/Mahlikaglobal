@@ -20,6 +20,7 @@ from .scheduler import scheduled_news_cycle
 from .publisher_scheduler import publish_approved_instagram_drafts
 from .graphics import create_market_card, create_news_card
 from .instagram_client import instagram_profile, publish_instagram_image
+from .instagram_tokens import instagram_token_status, refresh_instagram_access_token
 from .youtube_client import upload_youtube_video
 
 scheduler = AsyncIOScheduler(timezone='UTC')
@@ -37,12 +38,16 @@ async def lifespan(app: FastAPI):
                           id='news_collection_and_draft_queue',
                           max_instances=1, coalesce=True,
                           next_run_time=datetime.now(timezone.utc))
+    if settings.instagram_access_token or Path(settings.instagram_token_file).exists():
+        scheduler.add_job(refresh_instagram_access_token, 'interval', hours=12,
+                          id='instagram_token_maintenance', max_instances=1, coalesce=True,
+                          next_run_time=datetime.now(timezone.utc))
     if settings.auto_publish:
         scheduler.add_job(publish_approved_instagram_drafts, 'interval',
                           minutes=settings.publish_interval_minutes,
                           id='instagram_approved_draft_publisher',
                           max_instances=1, coalesce=True)
-    if settings.scheduled_news_enabled or settings.auto_publish:
+    if settings.scheduled_news_enabled or settings.auto_publish or settings.instagram_access_token or Path(settings.instagram_token_file).exists():
         scheduler.start()
     yield
     if scheduler.running:
@@ -81,6 +86,14 @@ async def news():
 @app.get('/api/publishing')
 async def publishing():
     return connection_status()
+
+@app.get('/api/instagram/token-status')
+async def instagram_access_token_status():
+    return instagram_token_status()
+
+@app.post('/api/instagram/refresh-token')
+async def instagram_refresh_token():
+    return await refresh_instagram_access_token(force=True)
 
 @app.get('/api/instagram/profile')
 async def instagram_account_profile():
