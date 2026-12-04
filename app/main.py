@@ -119,6 +119,7 @@ async def instagram_account_profile():
 async def automation():
     return {'scheduled_news_enabled': settings.scheduled_news_enabled,
             'news_refresh_minutes': settings.news_refresh_minutes,
+            'news_cache_seconds': settings.news_cache_seconds,
             'max_news_drafts_per_cycle': settings.max_news_drafts_per_cycle,
             'scheduler_running': scheduler.running,
             'automatic_instagram_publishing': settings.auto_publish,
