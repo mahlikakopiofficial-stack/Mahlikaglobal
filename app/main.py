@@ -1,10 +1,12 @@
+import asyncio
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
-from fastapi import FastAPI, HTTPException
+from pathlib import Path
+from uuid import uuid4
+from fastapi import FastAPI, HTTPException, UploadFile, File, Form
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
-from pathlib import Path
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from .config import settings
 from .sources import market_snapshot, major_news
@@ -12,13 +14,19 @@ from .content import market_caption, news_caption
 from .publishing import connection_status
 from .storage import (init_db, create_draft, list_drafts, review_draft,
                       ingest_news_items, list_major_news, get_news_item,
-                      create_news_draft_once)
+                      create_news_draft_once, get_draft, begin_publication,
+                      finish_publication)
 from .scheduler import scheduled_news_cycle
+from .publisher_scheduler import publish_approved_instagram_drafts
 from .graphics import create_market_card, create_news_card
+from .instagram_client import instagram_profile, publish_instagram_image
+from .youtube_client import upload_youtube_video
 
 scheduler = AsyncIOScheduler(timezone='UTC')
 MEDIA_DIR = Path('media')
 MEDIA_DIR.mkdir(parents=True, exist_ok=True)
+UPLOAD_DIR = MEDIA_DIR / 'uploads'
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -29,17 +37,26 @@ async def lifespan(app: FastAPI):
                           id='news_collection_and_draft_queue',
                           max_instances=1, coalesce=True,
                           next_run_time=datetime.now(timezone.utc))
+    if settings.auto_publish:
+        scheduler.add_job(publish_approved_instagram_drafts, 'interval',
+                          minutes=settings.publish_interval_minutes,
+                          id='instagram_approved_draft_publisher',
+                          max_instances=1, coalesce=True)
+    if settings.scheduled_news_enabled or settings.auto_publish:
         scheduler.start()
     yield
     if scheduler.running:
         scheduler.shutdown(wait=False)
 
-app = FastAPI(title=settings.app_name, version="0.3.0", lifespan=lifespan)
+app = FastAPI(title=settings.app_name, version="0.4.0", lifespan=lifespan)
 app.mount('/static', StaticFiles(directory='app/static'), name='static')
 app.mount('/media', StaticFiles(directory=str(MEDIA_DIR)), name='media')
 
 class ReviewRequest(BaseModel):
     approve: bool
+
+class PublishConfirmation(BaseModel):
+    confirm: bool = False
 
 @app.get('/', response_class=HTMLResponse)
 async def home():
@@ -48,7 +65,7 @@ async def home():
 
 @app.get('/api/health')
 async def health():
-    return {'status': 'ok', 'app': settings.app_name, 'version': '0.3.0'}
+    return {'status': 'ok', 'app': settings.app_name, 'version': '0.4.0'}
 
 @app.get('/api/market')
 async def market():
@@ -65,14 +82,23 @@ async def news():
 async def publishing():
     return connection_status()
 
+@app.get('/api/instagram/profile')
+async def instagram_account_profile():
+    try:
+        return await instagram_profile()
+    except RuntimeError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
 @app.get('/api/automation')
 async def automation():
     return {'scheduled_news_enabled': settings.scheduled_news_enabled,
             'news_refresh_minutes': settings.news_refresh_minutes,
             'max_news_drafts_per_cycle': settings.max_news_drafts_per_cycle,
             'scheduler_running': scheduler.running,
-            'publishing_enabled': False,
-            'note': 'Automation collects news and creates drafts for review. It does not publish posts.'}
+            'automatic_instagram_publishing': settings.auto_publish,
+            'publish_interval_minutes': settings.publish_interval_minutes,
+            'instagram_daily_publish_cap': settings.instagram_daily_publish_cap,
+            'note': 'Scheduled collection creates drafts for review. Instagram auto-publishing is opt-in and only sends approved drafts. YouTube video uploads are explicit/manual.'}
 
 @app.get('/api/draft')
 async def draft():
@@ -119,14 +145,78 @@ async def review(draft_id: int, request: ReviewRequest):
     return {'id': draft_id, 'status': 'approved' if request.approve else 'rejected'}
 
 @app.post('/api/cards/market')
-async def generate_market_card():
+async def generate_market_card_endpoint():
     path = create_market_card(await market_snapshot())
     return {'url': '/media/' + path.name, 'filename': path.name, 'format': '1080x1350 PNG'}
 
 @app.post('/api/cards/news/item/{news_id}')
-async def generate_news_card(news_id: int):
+async def generate_news_card_endpoint(news_id: int):
     item = get_news_item(news_id)
     if not item or not item.get('is_major'):
         raise HTTPException(status_code=404, detail='Major news item not found')
     path = create_news_card(item)
     return {'url': '/media/' + path.name, 'filename': path.name, 'format': '1080x1350 PNG'}
+
+@app.post('/api/publish/instagram/drafts/{draft_id}')
+async def publish_approved_instagram_draft(draft_id: int, request: PublishConfirmation):
+    if not request.confirm:
+        raise HTTPException(status_code=400, detail='Confirm that this approved draft should be published to Instagram.')
+    draft = get_draft(draft_id)
+    if not draft or draft.get('status') != 'approved':
+        raise HTTPException(status_code=409, detail='Only approved drafts can be published.')
+    publication_id = begin_publication(draft_id, 'instagram')
+    if not publication_id:
+        raise HTTPException(status_code=409, detail='This draft has already been submitted for Instagram publishing.')
+    try:
+        if draft.get('news_id'):
+            item = get_news_item(draft['news_id'])
+            if not item:
+                raise RuntimeError('The linked news article is no longer available.')
+            image_path = create_news_card(item)
+        else:
+            image_path = create_market_card(await market_snapshot())
+        result = await publish_instagram_image(image_path, draft['caption'])
+        finish_publication(publication_id, 'published', remote_id=result['media_id'])
+        return {'status': 'published', 'platform': 'instagram', 'media_id': result['media_id']}
+    except Exception as exc:
+        finish_publication(publication_id, 'failed', error=str(exc)[:500])
+        raise HTTPException(status_code=502, detail='Instagram publishing failed: ' + str(exc)[:300])
+
+@app.post('/api/publish/youtube/video')
+async def publish_youtube_video_endpoint(
+    file: UploadFile = File(...),
+    title: str = Form(...),
+    description: str = Form(''),
+    privacy_status: str = Form('unlisted'),
+    confirm: bool = Form(False)
+):
+    if not confirm:
+        raise HTTPException(status_code=400, detail='Confirm that you want to upload this video to YouTube.')
+    suffix = Path(file.filename or '').suffix.lower()
+    if suffix not in {'.mp4', '.mov', '.m4v', '.webm', '.avi', '.mkv'}:
+        raise HTTPException(status_code=400, detail='Select a supported video file (MP4, MOV, M4V, WEBM, AVI, or MKV).')
+    if not title.strip():
+        raise HTTPException(status_code=400, detail='Video title is required.')
+    path = UPLOAD_DIR / ('youtube_' + uuid4().hex + suffix)
+    total = 0
+    try:
+        with path.open('wb') as output:
+            while True:
+                chunk = await file.read(1024 * 1024)
+                if not chunk:
+                    break
+                total += len(chunk)
+                if total > 512 * 1024 * 1024:
+                    raise HTTPException(status_code=413, detail='Maximum upload size is 512 MB.')
+                output.write(chunk)
+        result = await asyncio.to_thread(upload_youtube_video, path, title.strip(), description, privacy_status)
+        return {'status': 'uploaded', **result}
+    except HTTPException:
+        raise
+    except RuntimeError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail='YouTube upload failed: ' + str(exc)[:300])
+    finally:
+        await file.close()
+        path.unlink(missing_ok=True)
