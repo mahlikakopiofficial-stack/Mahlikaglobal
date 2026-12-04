@@ -128,7 +128,7 @@ async def automation():
             'youtube_publish_interval_minutes': settings.youtube_publish_interval_minutes,
             'youtube_daily_publish_cap': settings.youtube_daily_publish_cap,
             'youtube_video_duration_seconds': settings.youtube_video_duration_seconds,
-            'note': 'Scheduled collection creates drafts for review. Instagram auto-publishing is opt-in and only sends approved drafts. YouTube video uploads are explicit/manual.'}
+            'note': 'Scheduled collection creates drafts for review. Instagram auto-publishing is opt-in and only sends approved drafts. YouTube video upload can be manual or opt-in for approved drafts; Live controls need an external encoder.'}
 
 @app.get('/api/draft')
 async def draft():
