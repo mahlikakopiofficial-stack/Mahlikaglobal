@@ -26,7 +26,7 @@ def market_narration(snapshot):
         price = item.get("usd")
         if price is None:
             continue
-        label = str(item.get("asset", "crypto asset")).replace("-", " ")
+        label = str(item.get("asset", "crypto asset")).replace("-", " ").title()
         line = "{} is at {:,.2f} US dollars".format(label, price)
         change = item.get("change_24h_pct")
         if isinstance(change, (int, float)):
