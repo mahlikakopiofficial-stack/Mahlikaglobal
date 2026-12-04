@@ -78,8 +78,12 @@ def create_draft(caption, kind='market', platform='all'):
 def list_drafts():
     init_db()
     with db_session() as db:
-        rows = db.execute("""SELECT d.*, p.status AS instagram_status, p.remote_id AS instagram_remote_id
-            FROM drafts d LEFT JOIN publications p ON p.draft_id=d.id AND p.platform='instagram'
+        rows = db.execute("""SELECT d.*,
+            pi.status AS instagram_status, pi.remote_id AS instagram_remote_id,
+            py.status AS youtube_status, py.remote_id AS youtube_remote_id
+            FROM drafts d
+            LEFT JOIN publications pi ON pi.draft_id=d.id AND pi.platform='instagram'
+            LEFT JOIN publications py ON py.draft_id=d.id AND py.platform='youtube'
             ORDER BY d.id DESC LIMIT 100""").fetchall()
         return [dict(row) for row in rows]
 
