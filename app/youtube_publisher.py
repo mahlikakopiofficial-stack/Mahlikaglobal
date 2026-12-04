@@ -2,13 +2,14 @@ import asyncio
 from datetime import datetime, timezone
 from pathlib import Path
 from .config import settings
-from .content import market_caption, news_caption
+from .content import market_caption, news_caption, market_narration, news_narration
 from .graphics import create_market_card, create_news_card
 from .sources import market_snapshot
 from .storage import (get_draft, get_news_item, begin_publication,
                       finish_publication, list_approved_unpublished_drafts,
                       count_recent_publications)
 from .video import create_vertical_video
+from .voice import create_voiceover
 from .youtube_client import upload_youtube_video
 
 async def publish_one_youtube_draft(draft_id, confirm=False):
@@ -22,6 +23,7 @@ async def publish_one_youtube_draft(draft_id, confirm=False):
         raise RuntimeError("This draft has already been submitted for YouTube publishing.")
 
     video_path = None
+    voice_path = None
     try:
         if draft.get("news_id"):
             item = get_news_item(draft["news_id"])
@@ -30,14 +32,19 @@ async def publish_one_youtube_draft(draft_id, confirm=False):
             image_path = create_news_card(item)
             title = "MAHLIKA News Brief | " + item.get("title", "Financial update")
             description = draft["caption"]
+            narration_text = news_narration(item)
         else:
             snapshot = draft.get('payload') or await market_snapshot()
             image_path = create_market_card(snapshot)
             title = "MAHLIKA Market Update | " + datetime.now(timezone.utc).strftime("%Y-%m-%d")
             description = draft['caption']
+            narration_text = market_narration(snapshot)
 
+        if settings.voiceover_enabled:
+            voice_path = Path("media") / "uploads" / ("mahlika_voice_" + str(draft_id) + ".wav")
+            await asyncio.to_thread(create_voiceover, narration_text, voice_path)
         video_path = await asyncio.to_thread(
-            create_vertical_video, image_path, settings.youtube_video_duration_seconds
+            create_vertical_video, image_path, settings.youtube_video_duration_seconds, voice_path
         )
         result = await asyncio.to_thread(
             upload_youtube_video, video_path, title[:100], description,
@@ -51,6 +58,8 @@ async def publish_one_youtube_draft(draft_id, confirm=False):
     finally:
         if video_path:
             video_path.unlink(missing_ok=True)
+        if voice_path:
+            voice_path.unlink(missing_ok=True)
 
 async def publish_approved_youtube_drafts():
     if not settings.auto_publish_youtube:
