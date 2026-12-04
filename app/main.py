@@ -127,8 +127,9 @@ async def draft():
 
 @app.post('/api/drafts')
 async def save_market_draft():
-    caption = market_caption(await market_snapshot())
-    draft_id = create_draft(caption, kind='market')
+    snapshot = await market_snapshot()
+    caption = market_caption(snapshot)
+    draft_id = create_draft(caption, kind='market', payload=snapshot)
     return {'id': draft_id, 'status': 'pending_review', 'caption': caption}
 
 @app.post('/api/drafts/news/item/{news_id}')
@@ -194,7 +195,8 @@ async def publish_approved_instagram_draft(draft_id: int, request: PublishConfir
                 raise RuntimeError('The linked news article is no longer available.')
             image_path = create_news_card(item)
         else:
-            image_path = create_market_card(await market_snapshot())
+            snapshot = draft.get('payload') or await market_snapshot()
+            image_path = create_market_card(snapshot)
         result = await publish_instagram_image(image_path, draft['caption'])
         finish_publication(publication_id, 'published', remote_id=result['media_id'])
         return {'status': 'published', 'platform': 'instagram', 'media_id': result['media_id']}
