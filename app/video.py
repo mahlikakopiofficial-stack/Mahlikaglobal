@@ -1,4 +1,6 @@
+import math
 import subprocess
+import wave
 from pathlib import Path
 from uuid import uuid4
 import imageio_ffmpeg
@@ -23,12 +25,30 @@ def _select_h264_encoder(ffmpeg):
             return name
     raise RuntimeError("This FFmpeg build has no supported H.264 encoder. Install a compatible FFmpeg build or set IMAGEIO_FFMPEG_EXE.")
 
-def create_vertical_video(image_path, duration_seconds=20):
+def _audio_duration(audio_path):
+    try:
+        with wave.open(str(audio_path), "rb") as wav:
+            frames, rate = wav.getnframes(), wav.getframerate()
+            if rate > 0:
+                return frames / float(rate)
+    except (wave.Error, OSError):
+        pass
+    return 0.0
+
+def create_vertical_video(image_path, duration_seconds=20, voiceover_path=None):
     source = Path(image_path)
     if not source.is_file():
         raise RuntimeError("The graphic image file was not found.")
     if not 8 <= int(duration_seconds) <= 60:
         raise RuntimeError("Video duration must be between 8 and 60 seconds.")
+    narration = Path(voiceover_path) if voiceover_path else None
+    if narration and not narration.is_file():
+        raise RuntimeError("The narration audio file was not found.")
+    final_duration = int(duration_seconds)
+    if narration:
+        final_duration = max(final_duration, int(math.ceil(_audio_duration(narration) + 2)))
+        if final_duration > 60:
+            raise RuntimeError("The generated narration exceeds the 60-second short-video limit.")
 
     output_dir = Path("media") / "uploads"
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -44,10 +64,17 @@ def create_vertical_video(image_path, duration_seconds=20):
     )
     command = [
         ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
-        "-loop", "1", "-framerate", "25", "-i", str(source),
-        "-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
-        "-filter_complex", filter_graph, "-map", "[v]", "-map", "1:a",
-        "-t", str(int(duration_seconds)), "-r", "25",
+        "-loop", "1", "-framerate", "25", "-i", str(source)
+    ]
+    if narration:
+        command += ["-i", str(narration)]
+        audio_map = ["-map", "1:a", "-af", "apad=pad_dur=1"]
+    else:
+        command += ["-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100"]
+        audio_map = ["-map", "1:a"]
+    command += [
+        "-filter_complex", filter_graph, "-map", "[v]", *audio_map,
+        "-t", str(final_duration), "-r", "25",
         "-c:v", encoder, "-b:v", "2500k", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "96k", "-shortest", "-movflags", "+faststart",
         str(target)
