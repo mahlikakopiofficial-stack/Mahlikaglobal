@@ -21,12 +21,16 @@ The app stores a local token cache at data/instagram_token.json, ignored by Git.
 
 Meta may require additional app access/review depending on whose accounts the app serves.
 
-## YouTube uploads and automated shorts
+## YouTube uploads and generated shorts
 
 The project supports two YouTube upload paths:
 
 - Manual upload: select a finished video file in the dashboard. The default visibility is Unlisted and the upload requires an explicit confirmation.
-- Generated short: approve a market/news draft, then use the editorial queue's Create & upload YouTube video button. MAHLIKA renders a 20-second vertical MP4 from the branded card and uploads it. The generated clip currently has a silent audio track and no voice narration or music.
+- Generated short: approve a market/news draft, then use the editorial queue's Create & upload YouTube video button. MAHLIKA renders a vertical MP4 with a branded graphic and optional local Windows text-to-speech narration. The spoken brand name is written as "Malika"; the graphic remains "MAHLIKA".
+
+Narration uses pyttsx3 with a voice already installed on Windows. It does not send the script to a cloud voice provider. The preferred voice name is Zira by default, but Windows installations may expose different voice names. Change VOICE_NAME_HINT in the local .env to a voice installed on that PC. VOICE_RATE adjusts speech speed. Set VOICEOVER_ENABLED=false to produce a silent short. The app will report an error rather than quietly claim it generated narration if the local speech engine cannot create its WAV file.
+
+The default generated short duration is at least 20 seconds and may be extended to fit the speech, up to 60 seconds. A short still uses a single static branded card with a blurred background; more advanced motion scenes and music are not included yet.
 
 Automatic YouTube uploads are disabled by default. To enable only after testing, set AUTO_PUBLISH_YOUTUBE=true. The scheduler processes approved drafts only, creates one video per cycle by default, runs every 60 minutes by default, and caps successful uploads at three per rolling 24-hour period. The default privacy is Unlisted. The market graphic and caption use the stored market snapshot that was submitted for review.
 
