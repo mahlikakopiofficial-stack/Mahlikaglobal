@@ -68,7 +68,7 @@ def create_vertical_video(image_path, duration_seconds=20, voiceover_path=None):
     ]
     if narration:
         command += ["-i", str(narration)]
-        audio_map = ["-map", "1:a", "-af", "apad=pad_dur=1"]
+        audio_map = ["-map", "1:a", "-af", "apad"]
     else:
         command += ["-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100"]
         audio_map = ["-map", "1:a"]
