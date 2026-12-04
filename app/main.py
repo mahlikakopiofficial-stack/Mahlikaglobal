@@ -15,7 +15,7 @@ from .publishing import connection_status
 from .storage import (init_db, create_draft, list_drafts, review_draft,
                       ingest_news_items, list_major_news, get_news_item,
                       create_news_draft_once, get_draft, begin_publication,
-                      finish_publication)
+                      finish_publication, list_publications)
 from .scheduler import scheduled_news_cycle
 from .publisher_scheduler import publish_approved_instagram_drafts
 from .graphics import create_market_card, create_news_card
@@ -129,6 +129,11 @@ async def automation():
             'youtube_daily_publish_cap': settings.youtube_daily_publish_cap,
             'youtube_video_duration_seconds': settings.youtube_video_duration_seconds,
             'note': 'Scheduled collection creates drafts for review. Instagram auto-publishing is opt-in and only sends approved drafts. YouTube video upload can be manual or opt-in for approved drafts; Live controls need an external encoder.'}
+
+
+@app.get('/api/publications')
+async def publications(limit: int = 50):
+    return {'items': list_publications(limit)}
 
 @app.get('/api/draft')
 async def draft():
