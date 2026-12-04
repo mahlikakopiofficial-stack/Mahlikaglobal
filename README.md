@@ -5,10 +5,11 @@ MAHLIKA Global is a local-first financial media monitoring and editorial workflo
 ## Current features
 
 - FastAPI dashboard for crypto prices and daily FX reference rates.
-- RSS news collection with publisher attribution and source links.
+- RSS news collection with publisher attribution and source links; Reuters results are retrieved through a Reuters-only Google News RSS search.
 - Topic-based relevance scoring for major financial headlines.
 - Persistent SQLite news history and duplicate prevention.
 - Scheduled news collection and up to three new major-news drafts per cycle by default.
+- Five-minute local cache for public market and news requests to reduce unnecessary feed/API traffic.
 - Social caption drafting with a persistent approve/reject queue.
 - Publication history showing platform status, remote IDs, and error details.
 - Branded portrait market and news graphics (1080 x 1350).
