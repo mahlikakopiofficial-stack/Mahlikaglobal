@@ -30,10 +30,10 @@ async def publish_one_youtube_draft(draft_id, confirm=False):
             title = "MAHLIKA News Brief | " + item.get("title", "Financial update")
             description = draft["caption"]
         else:
-            snapshot = await market_snapshot()
+            snapshot = draft.get('payload') or await market_snapshot()
             image_path = create_market_card(snapshot)
             title = "MAHLIKA Market Update | " + datetime.now(timezone.utc).strftime("%Y-%m-%d")
-            description = market_caption(snapshot)
+            description = draft['caption']
 
         video_path = await asyncio.to_thread(
             create_vertical_video, image_path, settings.youtube_video_duration_seconds
