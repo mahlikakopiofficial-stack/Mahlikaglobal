@@ -22,6 +22,8 @@ class Settings(BaseSettings):
     youtube_privacy_status: str = 'unlisted'
     auto_publish: bool = False
     publish_interval_minutes: int = 5
+    instagram_daily_publish_cap: int = 10
+    max_instagram_posts_per_cycle: int = 1
     model_config = SettingsConfigDict(env_file='.env', env_file_encoding='utf-8', extra='ignore')
 
 settings = Settings()
