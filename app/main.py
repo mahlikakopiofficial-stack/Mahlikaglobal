@@ -22,6 +22,7 @@ from .graphics import create_market_card, create_news_card
 from .instagram_client import instagram_profile, publish_instagram_image
 from .instagram_tokens import instagram_token_status, refresh_instagram_access_token
 from .youtube_client import upload_youtube_video
+from .youtube_publisher import publish_one_youtube_draft, publish_approved_youtube_drafts
 from .youtube_live import prepare_live_session, live_session_status, go_live, end_live
 
 scheduler = AsyncIOScheduler(timezone='UTC')
@@ -43,12 +44,17 @@ async def lifespan(app: FastAPI):
         scheduler.add_job(refresh_instagram_access_token, 'interval', hours=12,
                           id='instagram_token_maintenance', max_instances=1, coalesce=True,
                           next_run_time=datetime.now(timezone.utc))
+    if settings.auto_publish_youtube:
+        scheduler.add_job(publish_approved_youtube_drafts, 'interval',
+                          minutes=settings.youtube_publish_interval_minutes,
+                          id='youtube_approved_draft_publisher',
+                          max_instances=1, coalesce=True)
     if settings.auto_publish:
         scheduler.add_job(publish_approved_instagram_drafts, 'interval',
                           minutes=settings.publish_interval_minutes,
                           id='instagram_approved_draft_publisher',
                           max_instances=1, coalesce=True)
-    if settings.scheduled_news_enabled or settings.auto_publish or settings.instagram_access_token or Path(settings.instagram_token_file).exists():
+    if settings.scheduled_news_enabled or settings.auto_publish or settings.auto_publish_youtube or settings.instagram_access_token or Path(settings.instagram_token_file).exists():
         scheduler.start()
     yield
     if scheduler.running:
@@ -118,6 +124,10 @@ async def automation():
             'automatic_instagram_publishing': settings.auto_publish,
             'publish_interval_minutes': settings.publish_interval_minutes,
             'instagram_daily_publish_cap': settings.instagram_daily_publish_cap,
+            'automatic_youtube_publishing': settings.auto_publish_youtube,
+            'youtube_publish_interval_minutes': settings.youtube_publish_interval_minutes,
+            'youtube_daily_publish_cap': settings.youtube_daily_publish_cap,
+            'youtube_video_duration_seconds': settings.youtube_video_duration_seconds,
             'note': 'Scheduled collection creates drafts for review. Instagram auto-publishing is opt-in and only sends approved drafts. YouTube video uploads are explicit/manual.'}
 
 @app.get('/api/draft')
@@ -203,6 +213,15 @@ async def publish_approved_instagram_draft(draft_id: int, request: PublishConfir
     except Exception as exc:
         finish_publication(publication_id, 'failed', error=str(exc)[:500])
         raise HTTPException(status_code=502, detail='Instagram publishing failed: ' + str(exc)[:300])
+
+@app.post('/api/publish/youtube/drafts/{draft_id}')
+async def publish_approved_youtube_draft(draft_id: int, request: PublishConfirmation):
+    try:
+        return await publish_one_youtube_draft(draft_id, confirm=request.confirm)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail='YouTube draft publishing failed: ' + str(exc)[:300])
 
 @app.post('/api/publish/youtube/video')
 async def publish_youtube_video_endpoint(
