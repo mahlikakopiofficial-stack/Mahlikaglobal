@@ -12,3 +12,5 @@ data/*.db
 logs/
 .DS_Store
 Thumbs.db
+
+media/*.png
