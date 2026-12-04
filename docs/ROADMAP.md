@@ -13,6 +13,7 @@
 - [x] SQLite editorial draft queue with approve/reject workflow
 - [x] Approved market snapshot stored with draft for consistent captions and graphics
 - [x] Dashboard automation status and news draft actions
+- [x] Publication history with remote IDs and failure messages
 - [x] Branded 1080 x 1350 market/news graphic generation
 - [x] Short vertical MP4 rendering from approved graphics
 - [x] Instagram Login publishing adapter and account check
