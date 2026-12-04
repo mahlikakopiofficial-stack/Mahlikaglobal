@@ -17,7 +17,7 @@ def _required_settings():
     return base
 
 async def instagram_profile():
-    if not settings.instagram_access_token:
+    if not get_instagram_access_token():
         raise RuntimeError("Instagram access token is not configured.")
     url = f"https://graph.instagram.com/{settings.instagram_graph_version}/me"
     async with httpx.AsyncClient(timeout=25) as client:
