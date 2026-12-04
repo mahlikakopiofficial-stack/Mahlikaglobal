@@ -128,6 +128,9 @@ async def automation():
             'youtube_publish_interval_minutes': settings.youtube_publish_interval_minutes,
             'youtube_daily_publish_cap': settings.youtube_daily_publish_cap,
             'youtube_video_duration_seconds': settings.youtube_video_duration_seconds,
+            'voiceover_enabled': settings.voiceover_enabled,
+            'voice_name_hint': settings.voice_name_hint,
+            'voice_rate': settings.voice_rate,
             'note': 'Scheduled collection creates drafts for review. Instagram auto-publishing is opt-in and only sends approved drafts. YouTube video upload can be manual or opt-in for approved drafts; Live controls need an external encoder.'}
 
 
