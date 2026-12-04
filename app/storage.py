@@ -3,7 +3,7 @@ import json
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from .config import settings
 from .news_intelligence import score_news_item
 
@@ -178,3 +178,11 @@ def list_approved_unpublished_drafts(platform='instagram', limit=10):
             WHERE d.status='approved' AND p.id IS NULL
             ORDER BY d.id ASC LIMIT ?""", (platform, limit)).fetchall()
         return [dict(row) for row in rows]
+
+def count_recent_publications(platform='instagram'):
+    init_db()
+    since = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
+    with db_session() as db:
+        row = db.execute("SELECT COUNT(*) AS total FROM publications WHERE platform=? AND status='published' AND completed_at>=?",
+                         (platform, since)).fetchone()
+        return int(row['total'])
