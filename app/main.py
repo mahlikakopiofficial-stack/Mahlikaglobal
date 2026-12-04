@@ -54,7 +54,7 @@ async def lifespan(app: FastAPI):
     if scheduler.running:
         scheduler.shutdown(wait=False)
 
-app = FastAPI(title=settings.app_name, version="0.4.0", lifespan=lifespan)
+app = FastAPI(title=settings.app_name, version="0.5.0", lifespan=lifespan)
 app.mount('/static', StaticFiles(directory='app/static'), name='static')
 app.mount('/media', StaticFiles(directory=str(MEDIA_DIR)), name='media')
 
@@ -77,7 +77,7 @@ async def home():
 
 @app.get('/api/health')
 async def health():
-    return {'status': 'ok', 'app': settings.app_name, 'version': '0.4.0'}
+    return {'status': 'ok', 'app': settings.app_name, 'version': '0.5.0'}
 
 @app.get('/api/market')
 async def market():
