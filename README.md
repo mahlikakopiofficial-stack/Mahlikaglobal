@@ -10,6 +10,7 @@ MAHLIKA Global is a local-first financial media monitoring and editorial workflo
 - Persistent SQLite news history and duplicate prevention.
 - Scheduled news collection and up to three new major-news drafts per cycle by default.
 - Social caption drafting with a persistent approve/reject queue.
+- Publication history showing platform status, remote IDs, and error details.
 - Branded portrait market and news graphics (1080 x 1350).
 - Instagram Login publishing adapter for Creator/Business accounts, with confirmed publishing of approved drafts.
 - Optional Instagram auto-publishing of approved drafts (disabled by default).
