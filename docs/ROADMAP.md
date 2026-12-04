@@ -16,6 +16,7 @@
 - [x] Publication history with remote IDs and failure messages
 - [x] Branded 1080 x 1350 market/news graphic generation
 - [x] Short vertical MP4 rendering from approved graphics
+- [x] Local Windows text-to-speech narration for generated shorts
 - [x] Instagram Login publishing adapter and account check
 - [x] Instagram approved-draft manual publish with confirmation
 - [x] Opt-in Instagram auto-publisher with per-cycle and rolling daily caps
@@ -37,9 +38,9 @@
 - [ ] Verify live Instagram publishing on a test post
 - [ ] Configure YouTube OAuth on the user's PC and verify an Unlisted upload
 - [ ] Test YouTube generated short uploads on an Unlisted event
-- [ ] Add optional narration/voiceover and richer video scenes
+- [ ] Add richer motion scenes, subtitles, and music options
 - [ ] Add a built-in live encoder/programme generator and always-on stream supervision
 - [ ] Add operational alerts, retention controls, and a deployment backup guide
 - [ ] Add richer news scoring and review rules with human editorial checks
 
-Publishing is not production-ready until platform credentials, required access, public media hosting, and real-account tests are completed. Generated short videos have no narration yet. Live controls do not encode or transmit audio/video themselves. No trade execution or individualized buy/sell recommendations.
+Publishing is not production-ready until platform credentials, required access, public media hosting, and real-account tests are completed. Live controls do not encode or transmit audio/video themselves. No trade execution or individualized buy/sell recommendations.
