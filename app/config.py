@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     public_media_base_url: str = ''
     youtube_client_secrets_file: str = 'data/google_client_secret.json'
     youtube_token_file: str = 'data/youtube_token.json'
+    youtube_live_state_file: str = 'data/youtube_live_state.json'
     youtube_privacy_status: str = 'unlisted'
     auto_publish: bool = False
     publish_interval_minutes: int = 5
